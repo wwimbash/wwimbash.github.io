@@ -1,1162 +1,1146 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.6">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tunnel Marathon BQ Tracker — June 6, 2027</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .date-controls label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .date-controls input[type="date"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+      color: #0f172a;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    .chart-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .today-workout-box {
+      background: var(--panel-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .today-workout-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .today-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .today-notes {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .log-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .log-form label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .log-form input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .week-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr.today-row {
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    tr.completed-row td:first-child::after {
+      content: " ✓";
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .status-done { background: var(--green-soft); color: var(--green); }
+    .status-today { background: var(--accent-soft); color: var(--accent); }
+    .status-upcoming { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .footer-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Tunnel Marathon BQ Tracker — June 6, 2027&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--panel: #1e293b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--panel-alt: #263349;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #334155;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent: #38bdf8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent-soft: rgba(56, 189, 248, 0.16);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green: #34d399;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--green-soft: rgba(52, 211, 153, 0.16);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--amber: #fbbf24;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--purple: #a78bfa;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--danger: #f87171;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 24px 16px 60px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.container {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 1180px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-start;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-bottom: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.title-group h1 {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.75rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -0.02em;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.title-group p {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-controls {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--panel);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-controls label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.04em;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.date-controls input[type="date"] {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--panel-alt);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 7px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button.primary {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button.primary:hover {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #7dd3fc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-grid {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--panel);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px 20px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.8rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.05em;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-value {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.7rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.kpi-sub {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.84rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 2px 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.75rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-blue { background: var(--accent-soft); color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-green { background: var(--green-soft); color: var(--green); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge-amber { background: rgba(251, 191, 36, 0.16); color: var(--amber); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.main-grid {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1.35fr 1fr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 24px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>@media (max-width: 960px) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>.main-grid {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>grid-template-columns: 1fr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.card-header h2 {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.15rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.toggle-group {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.toggle-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: transparent;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 7px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.toggle-btn.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chart-wrapper {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: relative;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 310px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.chart-subbar {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-top: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-top: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.84rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>select {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 5px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.today-workout-box {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--panel-alt);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-left: 4px solid var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.today-workout-box h3 {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.05rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.today-meta {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.today-notes {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #cbd5e1;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.log-form {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1fr 1fr auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: end;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding-top: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-top: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.log-form label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.log-form input {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.week-table-wrap {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-x: auto;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>table {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-collapse: collapse;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.9rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>th, td {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: left;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 11px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>th {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.05em;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>tr.today-row {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(56, 189, 248, 0.1);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>tr.completed-row td:first-child::after {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>content: " ✓";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--green);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-pill {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 3px 9px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.76rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-done { background: var(--green-soft); color: var(--green); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-today { background: var(--accent-soft); color: var(--accent); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.status-upcoming { background: rgba(148, 163, 184, 0.14); color: var(--muted); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.footer-tools {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.82rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="container"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="title-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1&gt;Boston Qualifier Training Dashboard&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;The Light at the End of the Tunnel Marathon • June 6, 2027 • Target: 2:53–2:54 (~6:35–6:38 /mi)&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="date-controls"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="activeDate"&gt;Active Date&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="date" id="activeDate" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="todayBtn" title="Jump to device's current local date"&gt;Today&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Top KPI Cards --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="kpi-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Countdown to June 6, 2027&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiCountdown"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-sub" id="kpiPhase"&gt;Phase --&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Active Week Progress&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiWeekMiles"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-sub" id="kpiWeekSub"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;28-Week Cumulative Mileage&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiTotalMiles"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-sub" id="kpiTotalSub"&gt;Of 1,302 planned miles&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-label"&gt;Mid-Season Tune-Up&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-value" id="kpiHalfCountdown"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="kpi-sub"&gt;Austin Half Marathon • Feb 14, 2027&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Main Interactive Charts &amp; Today's Daily Plan --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="main-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Toggleable Mileage Line Chart --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;h2 id="mileageChartTitle"&gt;Mileage Progression (W1–W28)&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p style="font-size: 0.83rem; color: var(--muted);" id="mileageChartSubtitle"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>Planned vs. actual weekly running volume with 5-mile grid intervals</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="toggle-group" role="group" aria-label="Chart View Toggle"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="toggle-btn active" id="btnWeeklyView"&gt;By Week (28-Wk)&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="toggle-btn" id="btnDailyView"&gt;By Day (Week)&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="chart-wrapper"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;canvas id="mileageChart"&gt;&lt;/canvas&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="chart-subbar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;label for="weekSelector" style="margin-right:6px;"&gt;Inspect Week:&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;select id="weekSelector"&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="chartLegendNote"&gt;Dashed = Planned • Solid = Logged/Actual&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Daily Auto-Updating Workout &amp; Progress Doughnut --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2&gt;Today's Plan &amp; Build Completion&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="badge badge-blue" id="todayDateBadge"&gt;--&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="today-workout-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="today-meta"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="badge badge-green" id="todayTargetMilesBadge"&gt;--&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="badge badge-amber" id="todayWorkoutTypeBadge"&gt;--&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 id="todayWorkoutTitle"&gt;--&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="today-notes" id="todayWorkoutDesc"&gt;--&lt;/p&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;form class="log-form" id="logRunForm"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="inputActualMiles"&gt;Actual Miles Run&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="number" step="0.01" min="0" max="50" id="inputActualMiles" placeholder="e.g. 4.00" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;label for="inputRunNote"&gt;Quick Note / Pace / HR&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="text" id="inputRunNote" placeholder="e.g. 9:35 /mi, 138 bpm" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="submit" class="primary"&gt;Save Day&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/form&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; margin-top: 10px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="height: 135px; position: relative;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;canvas id="progressDonut"&gt;&lt;/canvas&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>Overall Build &amp; Week Completion</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="font-size: 1.25rem; font-weight: 700; margin: 4px 0;" id="donutHeadline"&gt;--&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p style="font-size: 0.84rem; color: var(--muted);" id="donutSubtext"&gt;--&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Active Week Day-by-Day Schedule Table --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 id="weekTableTitle"&gt;Week Schedule&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;p style="font-size: 0.84rem; color: var(--muted);" id="weekTableSub"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>Automatically highlights today's session and adapts remaining weekly target as you log runs</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="display:flex; gap:8px;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button id="prevWeekBtn"&gt;← Prev Week&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;button id="nextWeekBtn"&gt;Next Week →&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="week-table-wrap"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Day&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Date&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Session &amp; Strength / Mechanics&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Target&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Logged&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">              </span>&lt;th&gt;Status&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;tbody id="weekTableBody"&gt;&lt;/tbody&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="footer-tools"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;Data saves locally in your browser (&lt;code&gt;localStorage&lt;/code&gt;). Pre-loaded with your Strava logs through Nov 30, 2026.&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="resetStorageBtn" style="color: var(--danger);"&gt;Reset to Default Logs&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 1. PLAN CONFIGURATION (28 Weeks: Nov 23, 2026 -&gt; June 6, 2027) ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const PLAN_START_STR = "2026-11-23"; // Monday of W1</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const RACE_DATE_STR = "2027-06-06";<span class="Apple-converted-space">  </span>// Tunnel Marathon</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const HALF_DATE_STR = "2027-02-14";<span class="Apple-converted-space">  </span>// Austin Half Marathon</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const WEEKLY_TARGETS = [</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 1,<span class="Apple-converted-space">  </span>start: "2026-11-23", target: 24, phase: "Phase 1: Pre-SuperBase", focus: "Turkey Trot &amp; Base Kickoff" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 2,<span class="Apple-converted-space">  </span>start: "2026-11-30", target: 30, phase: "Phase 1: Pre-SuperBase", focus: "Strides (:20) &amp; Hill Blasts (0:08)" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 3,<span class="Apple-converted-space">  </span>start: "2026-12-07", target: 36, phase: "Phase 1: Pre-SuperBase", focus: "Strides (:30) &amp; 13 mi Long Run" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 4,<span class="Apple-converted-space">  </span>start: "2026-12-14", target: 26, phase: "Phase 1: Cutback", <span class="Apple-converted-space">      </span>focus: "Recovery Cutback &amp; Strength Maintenance" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 5,<span class="Apple-converted-space">  </span>start: "2026-12-21", target: 40, phase: "Phase 2: SuperBase", <span class="Apple-converted-space">    </span>focus: "20-min Threshold Tempo + 14 mi Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 6,<span class="Apple-converted-space">  </span>start: "2026-12-28", target: 46, phase: "Phase 2: SuperBase", <span class="Apple-converted-space">    </span>focus: "30-min Threshold Tempo + 15 mi Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 7,<span class="Apple-converted-space">  </span>start: "2027-01-04", target: 52, phase: "Phase 2: SuperBase", <span class="Apple-converted-space">    </span>focus: "40-min Threshold Tempo + 16 mi Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 8,<span class="Apple-converted-space">  </span>start: "2027-01-11", target: 38, phase: "Phase 2: Cutback", <span class="Apple-converted-space">      </span>focus: "Recovery Cutback before HM Bridge" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 9,<span class="Apple-converted-space">  </span>start: "2027-01-18", target: 50, phase: "Phase 2: HM Bridge", <span class="Apple-converted-space">    </span>focus: "Bridge Cutdown + 17 mi w/ 4 mi HMP" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 10, start: "2027-01-25", target: 46, phase: "Phase 2: HM Bridge", <span class="Apple-converted-space">    </span>focus: "5:00 HMP Repeats + 16 mi Rolling Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 11, start: "2027-02-01", target: 40, phase: "Phase 2: Light Freshen", focus: "Maintain Volume + Crisp 3:00 Repeats" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 12, start: "2027-02-08", target: 36, phase: "Phase 2: Tune-Up Race",<span class="Apple-converted-space">  </span>focus: "Austin Half Marathon (Feb 14) Check-In" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 13, start: "2027-02-15", target: 28, phase: "Phase 3: Post-HM Reset", focus: "Brief Recovery Reset + Easy Aerobic" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 14, start: "2027-02-22", target: 42, phase: "Phase 3: BQ Build",<span class="Apple-converted-space">      </span>focus: "Spring Aerobic Ramp + 16 mi Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 15, start: "2027-03-01", target: 50, phase: "Phase 3: BQ Build",<span class="Apple-converted-space">      </span>focus: "Threshold Cruise + 18 mi Long Run" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 16, start: "2027-03-08", target: 56, phase: "Phase 3: BQ Build",<span class="Apple-converted-space">      </span>focus: "8 mi @ BQ Pace (6:35-6:40/mi) in Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 17, start: "2027-03-15", target: 62, phase: "Phase 3: BQ Build",<span class="Apple-converted-space">      </span>focus: "First 60+ Mi Week + 19 mi Downhill Long" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 18, start: "2027-03-22", target: 46, phase: "Phase 3: Cutback", <span class="Apple-converted-space">      </span>focus: "Scheduled Recovery &amp; Eccentric Absorb" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 19, start: "2027-03-29", target: 60, phase: "Phase 3: BQ Peak Block", focus: "10 mi @ BQ Pace + 20 mi Long Run" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 20, start: "2027-04-05", target: 64, phase: "Phase 3: BQ Peak Block", focus: "Midweek Threshold + 20 mi Downhill Sim" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 21, start: "2027-04-12", target: 68, phase: "Phase 3: BQ Peak Block", focus: "68 mi Volume + 21 mi w/ 12 mi @ BQ Pace" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 22, start: "2027-04-19", target: 48, phase: "Phase 3: Cutback", <span class="Apple-converted-space">      </span>focus: "Scheduled Pre-Peak Cutback" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 23, start: "2027-04-26", target: 66, phase: "Phase 3: BQ Peak Block", focus: "20 mi Downhill Quad Durability Sim" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 24, start: "2027-05-03", target: 68, phase: "Phase 3: BQ Peak Block", focus: "Peak 68 mi Week + 14 mi @ BQ Pace" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 25, start: "2027-05-10", target: 64, phase: "Phase 3: BQ Peak Block", focus: "Final Big Aerobic + MP Tune-Up (18 mi)" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 26, start: "2027-05-17", target: 46, phase: "Phase 4: BQ Taper",<span class="Apple-converted-space">      </span>focus: "Taper Week 1 (-30% Volume, Keep Snap)" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 27, start: "2027-05-24", target: 30, phase: "Phase 4: BQ Taper",<span class="Apple-converted-space">      </span>focus: "Taper Week 2 + Short MP Dress Rehearsal" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{ week: 28, start: "2027-05-31", target: 40, phase: "Phase 4: Race Week", <span class="Apple-converted-space">    </span>focus: "Tunnel Marathon (June 6) — Go Get BQ!" }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Pre-populated Strava actual logs</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const DEFAULT_LOGS = {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-23": { miles: 6.29, note: "9:35 /mi, 486 ft gain (with Henry)" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-24": { miles: 1.57, note: "Easy shakeout + PT &amp; HIIT" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-25": { miles: 5.28, note: "10:24 /mi aerobic" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-26": { miles: 4.38, note: "Turkey Trot 3.08 mi @ 6:37/mi (166 bpm) + 1.30 mi CD" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-27": { miles: 3.12, note: "10:07 /mi recovery flush" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-28": { miles: 7.51, note: "9:01 /mi, 143 bpm avg HR, 269 W" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-29": { miles: 0.00, note: "Low-impact recovery &amp; sauna" },</p>
-<p class="p1"><span class="Apple-converted-space">      </span>"2026-11-30": { miles: 6.27, note: "9:36 /mi, 138 bpm avg HR, 476 ft gain + Full Body Lift A" }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const STORAGE_KEY = "bq_tunnel_marathon_logs_v1";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function loadLogs() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const raw = localStorage.getItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (!raw) return { ...DEFAULT_LOGS };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return { ...DEFAULT_LOGS, ...JSON.parse(raw) };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return { ...DEFAULT_LOGS };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function saveLogs(logs) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Date helpers (local YYYY-MM-DD without UTC drift)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function parseLocalDate(str) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const [y, m, d] = str.split("-").map(Number);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return new Date(y, m - 1, d);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function formatLocalDate(dateObj) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const y = dateObj.getFullYear();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const m = String(dateObj.getMonth() + 1).padStart(2, "0");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const d = String(dateObj.getDate()).padStart(2, "0");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return `${y}-${m}-${d}`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function addDays(dateObj, days) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>d.setDate(d.getDate() + days);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return d;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function formatPrettyDate(dateObj) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function diffDays(dateA, dateB) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const msPerDay = 86400000;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return Math.round((utcB - utcA) / msPerDay);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Generate structured 7-day breakdown for any week (W1..W28)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>function buildWeekDays(weekObj, logs) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const startDate = parseLocalDate(weekObj.start);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const w = weekObj.week;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const total = weekObj.target;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Custom Week 2 adjustment reflecting Mon Nov 30 6.27 mi run</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (w === 2) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const w2Templates = [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Mon", title: "Easy Aerobic Run + Full Body Lift A", type: "Easy + Lift A", planned: 4.0, desc: "Controlled easy run (9:30–10:05 /mi) + Bulgarian split squats, calf raises, upper body." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Tue", title: "Aerobic Run + :20 Strides", type: "Mechanics", planned: 4.0, desc: "Easy aerobic (9:15–10:05 /mi) + 3–4 x :20 strides (~5K effort, 6:25–6:40 /mi), full recovery." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Wed", title: "Easy Run + Full Body Lift B + Core", type: "Easy + Lift B", planned: 3.5, desc: "Easy miles + RDLs, glute/hamstring work, calf raises + Core Circuit." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Thu", title: "Aerobic Run + 0:08 Hill Blasts", type: "Power / Hills", planned: 4.5, desc: "Easy aerobic + 5–6 x 0:08 hill blasts (~98% effort on ~5% grade, 2:30 walk recovery)." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Fri", title: "Optional Shakeout + Core Circuit", type: "Recovery", planned: 2.0, desc: "Very easy 2.0 mi flush (9:30–10:05 /mi) or off running + Core Circuit &amp; mobility." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sat", title: "Steady Aerobic Long Run", type: "Long Run", planned: 10.5, desc: "10.5 mi steady aerobic (9:20–10:05 /mi), tall posture and smooth glute propulsion." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sun", title: "Low-Impact Cross-Training", type: "Bike / Mobility", planned: 0.0, desc: "Easy recovery bike spin + hip/calf mobility." }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return w2Templates.map((tpl, idx) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const dObj = addDays(startDate, idx);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const dStr = formatLocalDate(dObj);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const entry = logs[dStr];</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>...tpl,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dateStr: dStr,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dateObj: dObj,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>logged: entry ? Number(entry.miles) : null,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>note: entry ? entry.note : ""</p>
-<p class="p1"><span class="Apple-converted-space">          </span>};</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// General dynamic distribution for all other weeks</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let weights, templates;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (w === 12) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>weights = [0.14, 0.17, 0.11, 0.14, 0.08, 0.00, 0.36];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>templates = [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Mon", title: "Easy Run + Light Lift A", type: "Easy + Lift", desc: "Easy aerobic (9:15–10:05 /mi) + light maintenance split squats &amp; calves." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Tue", title: "Crisp Tune-Up Reps", type: "Quality", desc: "Easy warmup + 3 x 3:00 @ 10mi/HMP effort (7:00–7:30 /mi) + cooldown." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Wed", title: "Easy Recovery + Core", type: "Easy + Core", desc: "Unrushed easy miles + Core Circuit." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Thu", title: "Easy Aerobic + Strides", type: "Freshen-Up", desc: "Easy run + 4 x :20 strides at 5K effort to keep legs snappy." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Fri", title: "Pre-Race Shakeout", type: "Shakeout", desc: "2–3 mi very easy + mobility." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sat", title: "Rest / Light Mobility", type: "Rest", desc: "Off feet, hydrate, prep gear for Austin Half." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sun", title: "Austin Half Marathon (13.1 mi)", type: "Tune-Up Race", desc: "Mid-season fitness check! Controlled early, strong finish (~7:25–7:35 /mi target)." }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else if (w === 28) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>weights = [0.12, 0.12, 0.08, 0.03, 0.00, 0.00, 0.655];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>templates = [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Mon", title: "Easy Taper Run + Strides", type: "Taper", desc: "Easy aerobic + 4 x :20 strides." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Tue", title: "Marathon-Pace Dress Rehearsal", type: "BQ Touch", desc: "Easy + 2 mi @ BQ pace (6:35–6:40 /mi) to dial in rhythm." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Wed", title: "Easy Recovery Flush", type: "Taper", desc: "Very easy aerobic + light mobility." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Thu", title: "Short Shakeout", type: "Taper", desc: "1.5–2 mi easy shakeout." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Fri", title: "Rest &amp; Travel / Prep", type: "Rest", desc: "Hydrate, carb-load, elevate legs." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sat", title: "Rest / Light Walk", type: "Rest", desc: "Stay off feet, prep race nutrition &amp; pacing plan." },</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{ dayName: "Sun", title: "The Light at the End of the Tunnel Marathon (26.2 mi)", type: "GOAL RACE", desc: "Execute restrained first 10 mi on downhill (~6:38/mi), lock in BQ pace (2:53–2:54)!" }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const longShare = w &gt;= 15 &amp;&amp; w &lt;= 25 ? 0.32 : 0.35;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const rem = 1 - longShare;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>weights = [rem * 0.21, rem * 0.24, rem * 0.19, rem * 0.24, rem * 0.12, longShare, 0.0];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isPhase3 = w &gt;= 14 &amp;&amp; w &lt;= 25;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isSuperBase = w &gt;= 5 &amp;&amp; w &lt;= 11;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>templates = [</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Mon",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: "Easy Aerobic + Full Body Lift A",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Easy + Lift A",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: "Easy aerobic (9:15–10:05 /mi) + Bulgarian split squats, calf raises, upper body."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Tue",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: isPhase3 ? "BQ Marathon-Pace / Threshold Session" : isSuperBase ? "Threshold Tempo / Bridge Workout" : "Aerobic Run + Strides",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Key Quality",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: isPhase3</p>
-<p class="p1"><span class="Apple-converted-space">              </span>? "Warmup + sustained threshold/BQ pace blocks (6:35–7:15 /mi) + cooldown."</p>
-<p class="p1"><span class="Apple-converted-space">              </span>: isSuperBase</p>
-<p class="p1"><span class="Apple-converted-space">              </span>? "Warmup + 20–40 min threshold tempo or cutdown reps (7:00–7:35 /mi) + cooldown."</p>
-<p class="p1"><span class="Apple-converted-space">              </span>: "Easy aerobic + 4 x :20–:30 strides at ~5K effort (6:25–6:40 /mi)."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Wed",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: "Easy Aerobic + Full Body Lift B + Core",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Easy + Lift B",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: "Easy recovery run + RDLs, posterior chain, calf raises + Core Circuit."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Thu",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: isPhase3 ? "Medium-Long Aerobic + 0:08 Hill Blasts" : "Aerobic Run + 0:08 Hill Blasts",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Aerobic + Hills",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: "Steady aerobic miles + 5–6 x 0:08 hill blasts (~98% effort, 2:30 walk recovery)."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Fri",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: "Easy Recovery Flush + Core Circuit",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Recovery",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: "Easy unhurried flush (9:30–10:05 /mi) + Core Circuit &amp; mobility."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Sat",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: isPhase3 ? "Long Run w/ Downhill &amp; BQ Pace Block" : "Steady Aerobic Long Run",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Long Run",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: isPhase3</p>
-<p class="p1"><span class="Apple-converted-space">              </span>? "Build eccentric quad durability + finish final miles at BQ pace (6:35–6:40 /mi)."</p>
-<p class="p1"><span class="Apple-converted-space">              </span>: "Steady aerobic endurance (9:20–10:05 /mi) with tall posture."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>dayName: "Sun",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>title: "Low-Impact Cross-Training (Bike)",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>type: "Cross-Train",</p>
-<p class="p1"><span class="Apple-converted-space">            </span>desc: "Easy recovery spin + hip/calf mobility."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>return templates.map((tpl, idx) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const dObj = addDays(startDate, idx);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const dStr = formatLocalDate(dObj);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const entry = logs[dStr];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let planned = Math.round(total * weights[idx] * 10) / 10;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (w === 12 &amp;&amp; idx === 6) planned = 13.1;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (w === 28 &amp;&amp; idx === 6) planned = 26.2;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>...tpl,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>dateStr: dStr,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>dateObj: dObj,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>planned,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>logged: entry ? Number(entry.miles) : null,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>note: entry ? entry.note : ""</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 2. APPLICATION STATE &amp; RENDERING ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let logs = loadLogs();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const deviceTodayStr = formatLocalDate(new Date());</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let activeDateStr = (deviceTodayStr &gt;= PLAN_START_STR &amp;&amp; deviceTodayStr &lt;= RACE_DATE_STR)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>? deviceTodayStr</p>
-<p class="p1"><span class="Apple-converted-space">      </span>: "2026-11-30";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>let chartMode = "weekly"; // "weekly" | "daily"</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let inspectedWeekNum = 2;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let mileageChartInstance = null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let donutChartInstance = null;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function findWeekForDate(dateStr) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const target = parseLocalDate(dateStr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>for (let i = WEEKLY_TARGETS.length - 1; i &gt;= 0; i--) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (target &gt;= parseLocalDate(WEEKLY_TARGETS[i].start)) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return WEEKLY_TARGETS[i];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return WEEKLY_TARGETS[0];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function populateWeekSelector() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sel = document.getElementById("weekSelector");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>sel.innerHTML = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>WEEKLY_TARGETS.forEach(w =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const opt = document.createElement("option");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>opt.value = w.week;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>opt.textContent = `W${w.week} (${formatPrettyDate(parseLocalDate(w.start))}) — ${w.target} mi`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>sel.appendChild(opt);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderAll() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const activeDateObj = parseLocalDate(activeDateStr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const raceDateObj = parseLocalDate(RACE_DATE_STR);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const halfDateObj = parseLocalDate(HALF_DATE_STR);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const activeWeekObj = findWeekForDate(activeDateStr);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("activeDate").value = activeDateStr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("weekSelector").value = inspectedWeekNum;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// KPI 1: Countdown to June 6, 2027</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const daysToBQ = diffDays(activeDateObj, raceDateObj);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiCountdown").textContent = daysToBQ &gt;= 0 ? `${daysToBQ} days` : "Race Completed";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiPhase").textContent = `Week ${activeWeekObj.week} of 28 • ${activeWeekObj.phase}`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// KPI 2: Active Week Progress</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const activeDays = buildWeekDays(activeWeekObj, logs);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const activeWeekLogged = activeDays.reduce((acc, d) =&gt; acc + (d.logged !== null ? d.logged : 0), 0);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const activeWeekEffective = activeDays.reduce((acc, d) =&gt; acc + (d.logged !== null ? d.logged : d.planned), 0);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiWeekMiles").textContent = `${activeWeekLogged.toFixed(1)} / ${activeWeekObj.target} mi`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiWeekSub").textContent = `Projected week finish: ${activeWeekEffective.toFixed(1)} mi`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// KPI 3: 28-Week Cumulative Mileage</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let totalLoggedAll = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let totalPlannedAll = 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>WEEKLY_TARGETS.forEach(w =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>totalPlannedAll += w.target;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const days = buildWeekDays(w, logs);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>days.forEach(d =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (d.logged !== null) totalLoggedAll += d.logged;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiTotalMiles").textContent = `${totalLoggedAll.toFixed(1)} mi`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiTotalSub").textContent = `${((totalLoggedAll / totalPlannedAll) * 100).toFixed(1)}% of ${totalPlannedAll.toLocaleString()} planned miles`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// KPI 4: Mid-Season Half Marathon Countdown</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const daysToHalf = diffDays(activeDateObj, halfDateObj);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("kpiHalfCountdown").textContent = daysToHalf &gt; 0</p>
-<p class="p1"><span class="Apple-converted-space">        </span>? `${daysToHalf} days`</p>
-<p class="p1"><span class="Apple-converted-space">        </span>: daysToHalf === 0 ? "Race Day!" : "Completed";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Today's Daily Plan Card</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const todayDayObj = activeDays.find(d =&gt; d.dateStr === activeDateStr) || activeDays[0];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("todayDateBadge").textContent = activeDateObj.toLocaleDateString("en-US", {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>weekday: "long", month: "short", day: "numeric", year: "numeric"</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("todayTargetMilesBadge").textContent = `Target: ${todayDayObj.planned.toFixed(1)} mi`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("todayWorkoutTypeBadge").textContent = todayDayObj.type;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("todayWorkoutTitle").textContent = todayDayObj.title;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("todayWorkoutDesc").textContent = todayDayObj.desc;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("inputActualMiles").value = todayDayObj.logged !== null ? todayDayObj.logged : "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("inputRunNote").value = todayDayObj.note || "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Render Doughnut Chart (Current Week &amp; Overall Build)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderDonutChart(activeWeekLogged, activeWeekObj.target, totalLoggedAll, totalPlannedAll, activeWeekObj.week);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Render Toggleable Line Chart</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderMileageLineChart();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>// Render Inspected Week Table</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderWeekTable(inspectedWeekNum);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderDonutChart(weekLogged, weekTarget, totalLogged, totalPlanned, weekNum) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ctx = document.getElementById("progressDonut").getContext("2d");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const weekPct = Math.min(100, Math.round((weekLogged / Math.max(1, weekTarget)) * 100));</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const remaining = Math.max(0, weekTarget - weekLogged);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("donutHeadline").textContent = `W${weekNum}: ${weekPct}% Complete`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("donutSubtext").textContent = `${weekLogged.toFixed(1)} mi logged • ${remaining.toFixed(1)} mi remaining this week`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (donutChartInstance) donutChartInstance.destroy();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>donutChartInstance = new Chart(ctx, {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>type: "doughnut",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>data: {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>labels: ["Logged Miles", "Remaining Target"],</p>
-<p class="p1"><span class="Apple-converted-space">          </span>datasets: [{</p>
-<p class="p1"><span class="Apple-converted-space">            </span>data: [Number(weekLogged.toFixed(2)), Number(remaining.toFixed(2))],</p>
-<p class="p1"><span class="Apple-converted-space">            </span>backgroundColor: ["#34d399", "#334155"],</p>
-<p class="p1"><span class="Apple-converted-space">            </span>borderWidth: 0,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>hoverOffset: 4</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}]</p>
-<p class="p1"><span class="Apple-converted-space">        </span>},</p>
-<p class="p1"><span class="Apple-converted-space">        </span>options: {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>responsive: true,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>maintainAspectRatio: false,</p>
-<p class="p1"><span class="Apple-converted-space">          </span>cutout: "72%",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>plugins: {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>legend: { display: false },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>tooltip: {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>callbacks: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>label: (ctx) =&gt; `${ctx.label}: ${ctx.parsed} mi`</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderMileageLineChart() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ctx = document.getElementById("mileageChart").getContext("2d");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (mileageChartInstance) mileageChartInstance.destroy();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (chartMode === "weekly") {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("mileageChartTitle").textContent = "Aggressive BQ Weekly Mileage (W1–W28)";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("mileageChartSubtitle").textContent = "5-mile Y-axis intervals • Click any week point to inspect its daily breakdown";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const labels = WEEKLY_TARGETS.map(w =&gt; `W${w.week} (${formatPrettyDate(parseLocalDate(w.start))})`);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const plannedSeries = WEEKLY_TARGETS.map(w =&gt; w.target);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const actualSeries = WEEKLY_TARGETS.map(w =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const days = buildWeekDays(w, logs);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const hasAnyLog = days.some(d =&gt; d.logged !== null);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (!hasAnyLog) return null;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>return Number(days.reduce((sum, d) =&gt; sum + (d.logged !== null ? d.logged : 0), 0).toFixed(2));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>mileageChartInstance = new Chart(ctx, {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>type: "line",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>data: {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>labels,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>datasets: [</p>
-<p class="p1"><span class="Apple-converted-space">              </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>label: "Planned Weekly Miles",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>data: plannedSeries,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderColor: "#38bdf8",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>backgroundColor: "rgba(56, 189, 248, 0.12)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderDash: [6, 4],</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderWidth: 2.5,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointRadius: 4,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointHoverRadius: 6,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tension: 0.25,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>fill: true</p>
-<p class="p1"><span class="Apple-converted-space">              </span>},</p>
-<p class="p1"><span class="Apple-converted-space">              </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>label: "Logged Weekly Miles",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>data: actualSeries,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderColor: "#34d399",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>backgroundColor: "#34d399",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderWidth: 3,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointRadius: 5,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointHoverRadius: 7,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tension: 0.2</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>]</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>options: {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>responsive: true,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>maintainAspectRatio: false,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>onClick: (evt, elements) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>if (elements.length &gt; 0) {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const idx = elements[0].index;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>inspectedWeekNum = WEEKLY_TARGETS[idx].week;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>chartMode = "daily";</p>
-<p class="p1"><span class="Apple-converted-space">                </span>updateToggleButtons();</p>
-<p class="p1"><span class="Apple-converted-space">                </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>scales: {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>y: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>min: 0,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>max: 75,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ticks: {</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>stepSize: 5,</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>color: "#94a3b8",</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>callback: (val) =&gt; `${val} mi`</p>
-<p class="p1"><span class="Apple-converted-space">                </span>},</p>
-<p class="p1"><span class="Apple-converted-space">                </span>grid: { color: "rgba(148, 163, 184, 0.14)" }</p>
-<p class="p1"><span class="Apple-converted-space">              </span>},</p>
-<p class="p1"><span class="Apple-converted-space">              </span>x: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ticks: { color: "#94a3b8", maxRotation: 45, minRotation: 45, font: { size: 11 } },</p>
-<p class="p1"><span class="Apple-converted-space">                </span>grid: { display: false }</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>plugins: {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>legend: { labels: { color: "#f8fafc" } },</p>
-<p class="p1"><span class="Apple-converted-space">              </span>tooltip: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>callbacks: {</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>afterBody: (items) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const idx = items[0].dataIndex;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>return `Focus: ${WEEKLY_TARGETS[idx].focus}`;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>// DAILY VIEW FOR INSPECTED WEEK</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const weekObj = WEEKLY_TARGETS.find(w =&gt; w.week === inspectedWeekNum) || WEEKLY_TARGETS[1];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const days = buildWeekDays(weekObj, logs);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("mileageChartTitle").textContent = `Daily Mileage — Week ${weekObj.week} (${formatPrettyDate(parseLocalDate(weekObj.start))})`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById("mileageChartSubtitle").textContent = `${weekObj.phase} • ${weekObj.focus}`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const labels = days.map(d =&gt; `${d.dayName} (${formatPrettyDate(d.dateObj)})`);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const plannedDaily = days.map(d =&gt; d.planned);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const loggedDaily = days.map(d =&gt; d.logged !== null ? d.logged : null);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>mileageChartInstance = new Chart(ctx, {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>type: "line",</p>
-<p class="p1"><span class="Apple-converted-space">          </span>data: {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>labels,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>datasets: [</p>
-<p class="p1"><span class="Apple-converted-space">              </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>label: "Planned Daily Miles",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>data: plannedDaily,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderColor: "#38bdf8",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>backgroundColor: "rgba(56, 189, 248, 0.14)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderDash: [6, 4],</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderWidth: 2.5,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointRadius: 5,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tension: 0.2,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>fill: true</p>
-<p class="p1"><span class="Apple-converted-space">              </span>},</p>
-<p class="p1"><span class="Apple-converted-space">              </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>label: "Logged Daily Miles",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>data: loggedDaily,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderColor: "#34d399",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>backgroundColor: "#34d399",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>borderWidth: 3,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>pointRadius: 6,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tension: 0.2</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>]</p>
-<p class="p1"><span class="Apple-converted-space">          </span>},</p>
-<p class="p1"><span class="Apple-converted-space">          </span>options: {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>responsive: true,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>maintainAspectRatio: false,</p>
-<p class="p1"><span class="Apple-converted-space">            </span>scales: {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>y: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>min: 0,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>suggestedMax: 16,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ticks: {</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>stepSize: 2,</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>color: "#94a3b8",</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>callback: (val) =&gt; `${val} mi`</p>
-<p class="p1"><span class="Apple-converted-space">                </span>},</p>
-<p class="p1"><span class="Apple-converted-space">                </span>grid: { color: "rgba(148, 163, 184, 0.14)" }</p>
-<p class="p1"><span class="Apple-converted-space">              </span>},</p>
-<p class="p1"><span class="Apple-converted-space">              </span>x: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>ticks: { color: "#f8fafc" },</p>
-<p class="p1"><span class="Apple-converted-space">                </span>grid: { display: false }</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>plugins: {</p>
-<p class="p1"><span class="Apple-converted-space">              </span>legend: { labels: { color: "#f8fafc" } },</p>
-<p class="p1"><span class="Apple-converted-space">              </span>tooltip: {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>callbacks: {</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>afterBody: (items) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const idx = items[0].dataIndex;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const d = days[idx];</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>return d.note ? `Note: ${d.note}` : `Plan: ${d.title}`;</p>
-<p class="p1"><span class="Apple-converted-space">                  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">              </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderWeekTable(weekNum) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const weekObj = WEEKLY_TARGETS.find(w =&gt; w.week === weekNum) || WEEKLY_TARGETS[1];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const days = buildWeekDays(weekObj, logs);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sumLogged = days.reduce((s, d) =&gt; s + (d.logged !== null ? d.logged : 0), 0);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("weekTableTitle").textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`Week ${weekObj.week} Schedule (${formatPrettyDate(parseLocalDate(weekObj.start))} – ${formatPrettyDate(addDays(parseLocalDate(weekObj.start), 6))})`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("weekTableSub").textContent =</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`${weekObj.phase} • Weekly Target: ${weekObj.target} mi • Logged so far: ${sumLogged.toFixed(2)} mi`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const tbody = document.getElementById("weekTableBody");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>tbody.innerHTML = "";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>days.forEach(d =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isToday = d.dateStr === activeDateStr;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const isDone = d.logged !== null;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const tr = document.createElement("tr");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (isToday) tr.classList.add("today-row");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (isDone) tr.classList.add("completed-row");</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>let statusBadge = `&lt;span class="status-pill status-upcoming"&gt;Upcoming&lt;/span&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (isToday) statusBadge = `&lt;span class="status-pill status-today"&gt;Active Day&lt;/span&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>else if (isDone) statusBadge = `&lt;span class="status-pill status-done"&gt;Logged&lt;/span&gt;`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>tr.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;&lt;strong&gt;${d.dayName}&lt;/strong&gt;&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${formatPrettyDate(d.dateObj)}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="font-weight:600;"&gt;${d.title}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="font-size:0.8rem; color:var(--muted);"&gt;${d.note ? d.note : d.desc}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${d.planned.toFixed(1)} mi&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${isDone ? `&lt;strong&gt;${d.logged.toFixed(2)} mi&lt;/strong&gt;` : "—"}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;td&gt;${statusBadge}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tr.style.cursor = "pointer";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tr.title = "Click to switch Active Date to this day";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tr.addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>activeDateStr = d.dateStr;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>tbody.appendChild(tr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function updateToggleButtons() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("btnWeeklyView").classList.toggle("active", chartMode === "weekly");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("btnDailyView").classList.toggle("active", chartMode === "daily");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// --- 3. EVENT LISTENERS ---</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("activeDate").addEventListener("change", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (e.target.value) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>activeDateStr = e.target.value;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>inspectedWeekNum = findWeekForDate(activeDateStr).week;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("todayBtn").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>activeDateStr = formatLocalDate(new Date());</p>
-<p class="p1"><span class="Apple-converted-space">      </span>inspectedWeekNum = findWeekForDate(activeDateStr).week;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("btnWeeklyView").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chartMode = "weekly";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateToggleButtons();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderMileageLineChart();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("btnDailyView").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>chartMode = "daily";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>updateToggleButtons();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderMileageLineChart();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("weekSelector").addEventListener("change", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>inspectedWeekNum = Number(e.target.value);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("prevWeekBtn").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (inspectedWeekNum &gt; 1) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>inspectedWeekNum--;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("nextWeekBtn").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (inspectedWeekNum &lt; WEEKLY_TARGETS.length) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>inspectedWeekNum++;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("logRunForm").addEventListener("submit", (e) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const val = document.getElementById("inputActualMiles").value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const note = document.getElementById("inputRunNote").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (val === "") {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>delete logs[activeDateStr];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>logs[activeDateStr] = { miles: Number(val), note };</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveLogs(logs);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("resetStorageBtn").addEventListener("click", () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>logs = loadLogs();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Initialize</p>
-<p class="p1"><span class="Apple-converted-space">    </span>populateWeekSelector();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>inspectedWeekNum = findWeekForDate(activeDateStr).week;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderAll();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Boston Qualifier Training Dashboard</h1>
+        <p>The Light at the End of the Tunnel Marathon • June 6, 2027 • Target: 2:53–2:54 (~6:35–6:38 /mi)</p>
+      </div>
+      <div class="date-controls">
+        <label for="activeDate">Active Date</label>
+        <input type="date" id="activeDate" />
+        <button id="todayBtn" title="Jump to device's current local date">Today</button>
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Countdown to June 6, 2027</div>
+        <div class="kpi-value" id="kpiCountdown">--</div>
+        <div class="kpi-sub" id="kpiPhase">Phase --</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Week Progress</div>
+        <div class="kpi-value" id="kpiWeekMiles">--</div>
+        <div class="kpi-sub" id="kpiWeekSub">--</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">28-Week Cumulative Mileage</div>
+        <div class="kpi-value" id="kpiTotalMiles">--</div>
+        <div class="kpi-sub" id="kpiTotalSub">Of 1,302 planned miles</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Mid-Season Tune-Up</div>
+        <div class="kpi-value" id="kpiHalfCountdown">--</div>
+        <div class="kpi-sub">Austin Half Marathon • Feb 14, 2027</div>
+      </div>
+    </div>
+
+    <!-- Main Interactive Charts & Today's Daily Plan -->
+    <div class="main-grid">
+      <!-- Toggleable Mileage Line Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 id="mileageChartTitle">Mileage Progression (W1–W28)</h2>
+            <p style="font-size: 0.83rem; color: var(--muted);" id="mileageChartSubtitle">
+              Planned vs. actual weekly running volume with 5-mile grid intervals
+            </p>
+          </div>
+          <div class="toggle-group" role="group" aria-label="Chart View Toggle">
+            <button class="toggle-btn active" id="btnWeeklyView">By Week (28-Wk)</button>
+            <button class="toggle-btn" id="btnDailyView">By Day (Week)</button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="mileageChart"></canvas>
+        </div>
+        <div class="chart-subbar">
+          <div>
+            <label for="weekSelector" style="margin-right:6px;">Inspect Week:</label>
+            <select id="weekSelector"></select>
+          </div>
+          <div id="chartLegendNote">Dashed = Planned • Solid = Logged/Actual</div>
+        </div>
+      </div>
+
+      <!-- Daily Auto-Updating Workout & Progress Doughnut -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Today's Plan & Build Completion</h2>
+          <span class="badge badge-blue" id="todayDateBadge">--</span>
+        </div>
+
+        <div class="today-workout-box">
+          <div class="today-meta">
+            <span class="badge badge-green" id="todayTargetMilesBadge">--</span>
+            <span class="badge badge-amber" id="todayWorkoutTypeBadge">--</span>
+          </div>
+          <h3 id="todayWorkoutTitle">--</h3>
+          <p class="today-notes" id="todayWorkoutDesc">--</p>
+
+          <form class="log-form" id="logRunForm">
+            <div>
+              <label for="inputActualMiles">Actual Miles Run</label>
+              <input type="number" step="0.01" min="0" max="50" id="inputActualMiles" placeholder="e.g. 4.00" />
+            </div>
+            <div>
+              <label for="inputRunNote">Quick Note / Pace / HR</label>
+              <input type="text" id="inputRunNote" placeholder="e.g. 9:35 /mi, 138 bpm" />
+            </div>
+            <button type="submit" class="primary">Save Day</button>
+          </form>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; margin-top: 10px;">
+          <div style="height: 135px; position: relative;">
+            <canvas id="progressDonut"></canvas>
+          </div>
+          <div>
+            <div style="font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
+              Overall Build & Week Completion
+            </div>
+            <div style="font-size: 1.25rem; font-weight: 700; margin: 4px 0;" id="donutHeadline">--</div>
+            <p style="font-size: 0.84rem; color: var(--muted);" id="donutSubtext">--</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Week Day-by-Day Schedule Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 id="weekTableTitle">Week Schedule</h2>
+          <p style="font-size: 0.84rem; color: var(--muted);" id="weekTableSub">
+            Automatically highlights today's session and adapts remaining weekly target as you log runs
+          </p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="prevWeekBtn">← Prev Week</button>
+          <button id="nextWeekBtn">Next Week →</button>
+        </div>
+      </div>
+
+      <div class="week-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Date</th>
+              <th>Session & Strength / Mechanics</th>
+              <th>Target</th>
+              <th>Logged</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="weekTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="footer-tools">
+        <span>Data saves locally in your browser (<code>localStorage</code>). Pre-loaded with your Strava logs through Nov 30, 2026.</span>
+        <button id="resetStorageBtn" style="color: var(--danger);">Reset to Default Logs</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. PLAN CONFIGURATION (28 Weeks: Nov 23, 2026 -> June 6, 2027) ---
+    const PLAN_START_STR = "2026-11-23"; // Monday of W1
+    const RACE_DATE_STR = "2027-06-06";  // Tunnel Marathon
+    const HALF_DATE_STR = "2027-02-14";  // Austin Half Marathon
+
+    const WEEKLY_TARGETS = [
+      { week: 1,  start: "2026-11-23", target: 24, phase: "Phase 1: Pre-SuperBase", focus: "Turkey Trot & Base Kickoff" },
+      { week: 2,  start: "2026-11-30", target: 30, phase: "Phase 1: Pre-SuperBase", focus: "Strides (:20) & Hill Blasts (0:08)" },
+      { week: 3,  start: "2026-12-07", target: 36, phase: "Phase 1: Pre-SuperBase", focus: "Strides (:30) & 13 mi Long Run" },
+      { week: 4,  start: "2026-12-14", target: 26, phase: "Phase 1: Cutback",       focus: "Recovery Cutback & Strength Maintenance" },
+      { week: 5,  start: "2026-12-21", target: 40, phase: "Phase 2: SuperBase",     focus: "20-min Threshold Tempo + 14 mi Long" },
+      { week: 6,  start: "2026-12-28", target: 46, phase: "Phase 2: SuperBase",     focus: "30-min Threshold Tempo + 15 mi Long" },
+      { week: 7,  start: "2027-01-04", target: 52, phase: "Phase 2: SuperBase",     focus: "40-min Threshold Tempo + 16 mi Long" },
+      { week: 8,  start: "2027-01-11", target: 38, phase: "Phase 2: Cutback",       focus: "Recovery Cutback before HM Bridge" },
+      { week: 9,  start: "2027-01-18", target: 50, phase: "Phase 2: HM Bridge",     focus: "Bridge Cutdown + 17 mi w/ 4 mi HMP" },
+      { week: 10, start: "2027-01-25", target: 46, phase: "Phase 2: HM Bridge",     focus: "5:00 HMP Repeats + 16 mi Rolling Long" },
+      { week: 11, start: "2027-02-01", target: 40, phase: "Phase 2: Light Freshen", focus: "Maintain Volume + Crisp 3:00 Repeats" },
+      { week: 12, start: "2027-02-08", target: 36, phase: "Phase 2: Tune-Up Race",  focus: "Austin Half Marathon (Feb 14) Check-In" },
+      { week: 13, start: "2027-02-15", target: 28, phase: "Phase 3: Post-HM Reset", focus: "Brief Recovery Reset + Easy Aerobic" },
+      { week: 14, start: "2027-02-22", target: 42, phase: "Phase 3: BQ Build",      focus: "Spring Aerobic Ramp + 16 mi Long" },
+      { week: 15, start: "2027-03-01", target: 50, phase: "Phase 3: BQ Build",      focus: "Threshold Cruise + 18 mi Long Run" },
+      { week: 16, start: "2027-03-08", target: 56, phase: "Phase 3: BQ Build",      focus: "8 mi @ BQ Pace (6:35-6:40/mi) in Long" },
+      { week: 17, start: "2027-03-15", target: 62, phase: "Phase 3: BQ Build",      focus: "First 60+ Mi Week + 19 mi Downhill Long" },
+      { week: 18, start: "2027-03-22", target: 46, phase: "Phase 3: Cutback",       focus: "Scheduled Recovery & Eccentric Absorb" },
+      { week: 19, start: "2027-03-29", target: 60, phase: "Phase 3: BQ Peak Block", focus: "10 mi @ BQ Pace + 20 mi Long Run" },
+      { week: 20, start: "2027-04-05", target: 64, phase: "Phase 3: BQ Peak Block", focus: "Midweek Threshold + 20 mi Downhill Sim" },
+      { week: 21, start: "2027-04-12", target: 68, phase: "Phase 3: BQ Peak Block", focus: "68 mi Volume + 21 mi w/ 12 mi @ BQ Pace" },
+      { week: 22, start: "2027-04-19", target: 48, phase: "Phase 3: Cutback",       focus: "Scheduled Pre-Peak Cutback" },
+      { week: 23, start: "2027-04-26", target: 66, phase: "Phase 3: BQ Peak Block", focus: "20 mi Downhill Quad Durability Sim" },
+      { week: 24, start: "2027-05-03", target: 68, phase: "Phase 3: BQ Peak Block", focus: "Peak 68 mi Week + 14 mi @ BQ Pace" },
+      { week: 25, start: "2027-05-10", target: 64, phase: "Phase 3: BQ Peak Block", focus: "Final Big Aerobic + MP Tune-Up (18 mi)" },
+      { week: 26, start: "2027-05-17", target: 46, phase: "Phase 4: BQ Taper",      focus: "Taper Week 1 (-30% Volume, Keep Snap)" },
+      { week: 27, start: "2027-05-24", target: 30, phase: "Phase 4: BQ Taper",      focus: "Taper Week 2 + Short MP Dress Rehearsal" },
+      { week: 28, start: "2027-05-31", target: 40, phase: "Phase 4: Race Week",     focus: "Tunnel Marathon (June 6) — Go Get BQ!" }
+    ];
+
+    // Pre-populated Strava actual logs
+    const DEFAULT_LOGS = {
+      "2026-11-23": { miles: 6.29, note: "9:35 /mi, 486 ft gain (with Henry)" },
+      "2026-11-24": { miles: 1.57, note: "Easy shakeout + PT & HIIT" },
+      "2026-11-25": { miles: 5.28, note: "10:24 /mi aerobic" },
+      "2026-11-26": { miles: 4.38, note: "Turkey Trot 3.08 mi @ 6:37/mi (166 bpm) + 1.30 mi CD" },
+      "2026-11-27": { miles: 3.12, note: "10:07 /mi recovery flush" },
+      "2026-11-28": { miles: 7.51, note: "9:01 /mi, 143 bpm avg HR, 269 W" },
+      "2026-11-29": { miles: 0.00, note: "Low-impact recovery & sauna" },
+      "2026-11-30": { miles: 6.27, note: "9:36 /mi, 138 bpm avg HR, 476 ft gain + Full Body Lift A" }
+    };
+
+    const STORAGE_KEY = "bq_tunnel_marathon_logs_v1";
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_LOGS };
+        return { ...DEFAULT_LOGS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_LOGS };
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    // Date helpers (local YYYY-MM-DD without UTC drift)
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatLocalDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatPrettyDate(dateObj) {
+      return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function diffDays(dateA, dateB) {
+      const msPerDay = 86400000;
+      const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.round((utcB - utcA) / msPerDay);
+    }
+
+    // Generate structured 7-day breakdown for any week (W1..W28)
+    function buildWeekDays(weekObj, logs) {
+      const startDate = parseLocalDate(weekObj.start);
+      const w = weekObj.week;
+      const total = weekObj.target;
+
+      // Custom Week 2 adjustment reflecting Mon Nov 30 6.27 mi run
+      if (w === 2) {
+        const w2Templates = [
+          { dayName: "Mon", title: "Easy Aerobic Run + Full Body Lift A", type: "Easy + Lift A", planned: 4.0, desc: "Controlled easy run (9:30–10:05 /mi) + Bulgarian split squats, calf raises, upper body." },
+          { dayName: "Tue", title: "Aerobic Run + :20 Strides", type: "Mechanics", planned: 4.0, desc: "Easy aerobic (9:15–10:05 /mi) + 3–4 x :20 strides (~5K effort, 6:25–6:40 /mi), full recovery." },
+          { dayName: "Wed", title: "Easy Run + Full Body Lift B + Core", type: "Easy + Lift B", planned: 3.5, desc: "Easy miles + RDLs, glute/hamstring work, calf raises + Core Circuit." },
+          { dayName: "Thu", title: "Aerobic Run + 0:08 Hill Blasts", type: "Power / Hills", planned: 4.5, desc: "Easy aerobic + 5–6 x 0:08 hill blasts (~98% effort on ~5% grade, 2:30 walk recovery)." },
+          { dayName: "Fri", title: "Optional Shakeout + Core Circuit", type: "Recovery", planned: 2.0, desc: "Very easy 2.0 mi flush (9:30–10:05 /mi) or off running + Core Circuit & mobility." },
+          { dayName: "Sat", title: "Steady Aerobic Long Run", type: "Long Run", planned: 10.5, desc: "10.5 mi steady aerobic (9:20–10:05 /mi), tall posture and smooth glute propulsion." },
+          { dayName: "Sun", title: "Low-Impact Cross-Training", type: "Bike / Mobility", planned: 0.0, desc: "Easy recovery bike spin + hip/calf mobility." }
+        ];
+        return w2Templates.map((tpl, idx) => {
+          const dObj = addDays(startDate, idx);
+          const dStr = formatLocalDate(dObj);
+          const entry = logs[dStr];
+          return {
+            ...tpl,
+            dateStr: dStr,
+            dateObj: dObj,
+            logged: entry ? Number(entry.miles) : null,
+            note: entry ? entry.note : ""
+          };
+        });
+      }
+
+      // General dynamic distribution for all other weeks
+      let weights, templates;
+      if (w === 12) {
+        weights = [0.14, 0.17, 0.11, 0.14, 0.08, 0.00, 0.36];
+        templates = [
+          { dayName: "Mon", title: "Easy Run + Light Lift A", type: "Easy + Lift", desc: "Easy aerobic (9:15–10:05 /mi) + light maintenance split squats & calves." },
+          { dayName: "Tue", title: "Crisp Tune-Up Reps", type: "Quality", desc: "Easy warmup + 3 x 3:00 @ 10mi/HMP effort (7:00–7:30 /mi) + cooldown." },
+          { dayName: "Wed", title: "Easy Recovery + Core", type: "Easy + Core", desc: "Unrushed easy miles + Core Circuit." },
+          { dayName: "Thu", title: "Easy Aerobic + Strides", type: "Freshen-Up", desc: "Easy run + 4 x :20 strides at 5K effort to keep legs snappy." },
+          { dayName: "Fri", title: "Pre-Race Shakeout", type: "Shakeout", desc: "2–3 mi very easy + mobility." },
+          { dayName: "Sat", title: "Rest / Light Mobility", type: "Rest", desc: "Off feet, hydrate, prep gear for Austin Half." },
+          { dayName: "Sun", title: "Austin Half Marathon (13.1 mi)", type: "Tune-Up Race", desc: "Mid-season fitness check! Controlled early, strong finish (~7:25–7:35 /mi target)." }
+        ];
+      } else if (w === 28) {
+        weights = [0.12, 0.12, 0.08, 0.03, 0.00, 0.00, 0.655];
+        templates = [
+          { dayName: "Mon", title: "Easy Taper Run + Strides", type: "Taper", desc: "Easy aerobic + 4 x :20 strides." },
+          { dayName: "Tue", title: "Marathon-Pace Dress Rehearsal", type: "BQ Touch", desc: "Easy + 2 mi @ BQ pace (6:35–6:40 /mi) to dial in rhythm." },
+          { dayName: "Wed", title: "Easy Recovery Flush", type: "Taper", desc: "Very easy aerobic + light mobility." },
+          { dayName: "Thu", title: "Short Shakeout", type: "Taper", desc: "1.5–2 mi easy shakeout." },
+          { dayName: "Fri", title: "Rest & Travel / Prep", type: "Rest", desc: "Hydrate, carb-load, elevate legs." },
+          { dayName: "Sat", title: "Rest / Light Walk", type: "Rest", desc: "Stay off feet, prep race nutrition & pacing plan." },
+          { dayName: "Sun", title: "The Light at the End of the Tunnel Marathon (26.2 mi)", type: "GOAL RACE", desc: "Execute restrained first 10 mi on downhill (~6:38/mi), lock in BQ pace (2:53–2:54)!" }
+        ];
+      } else {
+        const longShare = w >= 15 && w <= 25 ? 0.32 : 0.35;
+        const rem = 1 - longShare;
+        weights = [rem * 0.21, rem * 0.24, rem * 0.19, rem * 0.24, rem * 0.12, longShare, 0.0];
+
+        const isPhase3 = w >= 14 && w <= 25;
+        const isSuperBase = w >= 5 && w <= 11;
+        templates = [
+          {
+            dayName: "Mon",
+            title: "Easy Aerobic + Full Body Lift A",
+            type: "Easy + Lift A",
+            desc: "Easy aerobic (9:15–10:05 /mi) + Bulgarian split squats, calf raises, upper body."
+          },
+          {
+            dayName: "Tue",
+            title: isPhase3 ? "BQ Marathon-Pace / Threshold Session" : isSuperBase ? "Threshold Tempo / Bridge Workout" : "Aerobic Run + Strides",
+            type: "Key Quality",
+            desc: isPhase3
+              ? "Warmup + sustained threshold/BQ pace blocks (6:35–7:15 /mi) + cooldown."
+              : isSuperBase
+              ? "Warmup + 20–40 min threshold tempo or cutdown reps (7:00–7:35 /mi) + cooldown."
+              : "Easy aerobic + 4 x :20–:30 strides at ~5K effort (6:25–6:40 /mi)."
+          },
+          {
+            dayName: "Wed",
+            title: "Easy Aerobic + Full Body Lift B + Core",
+            type: "Easy + Lift B",
+            desc: "Easy recovery run + RDLs, posterior chain, calf raises + Core Circuit."
+          },
+          {
+            dayName: "Thu",
+            title: isPhase3 ? "Medium-Long Aerobic + 0:08 Hill Blasts" : "Aerobic Run + 0:08 Hill Blasts",
+            type: "Aerobic + Hills",
+            desc: "Steady aerobic miles + 5–6 x 0:08 hill blasts (~98% effort, 2:30 walk recovery)."
+          },
+          {
+            dayName: "Fri",
+            title: "Easy Recovery Flush + Core Circuit",
+            type: "Recovery",
+            desc: "Easy unhurried flush (9:30–10:05 /mi) + Core Circuit & mobility."
+          },
+          {
+            dayName: "Sat",
+            title: isPhase3 ? "Long Run w/ Downhill & BQ Pace Block" : "Steady Aerobic Long Run",
+            type: "Long Run",
+            desc: isPhase3
+              ? "Build eccentric quad durability + finish final miles at BQ pace (6:35–6:40 /mi)."
+              : "Steady aerobic endurance (9:20–10:05 /mi) with tall posture."
+          },
+          {
+            dayName: "Sun",
+            title: "Low-Impact Cross-Training (Bike)",
+            type: "Cross-Train",
+            desc: "Easy recovery spin + hip/calf mobility."
+          }
+        ];
+      }
+
+      return templates.map((tpl, idx) => {
+        const dObj = addDays(startDate, idx);
+        const dStr = formatLocalDate(dObj);
+        const entry = logs[dStr];
+        let planned = Math.round(total * weights[idx] * 10) / 10;
+        if (w === 12 && idx === 6) planned = 13.1;
+        if (w === 28 && idx === 6) planned = 26.2;
+        return {
+          ...tpl,
+          dateStr: dStr,
+          dateObj: dObj,
+          planned,
+          logged: entry ? Number(entry.miles) : null,
+          note: entry ? entry.note : ""
+        };
+      });
+    }
+
+    // --- 2. APPLICATION STATE & RENDERING ---
+    let logs = loadLogs();
+    const deviceTodayStr = formatLocalDate(new Date());
+    let activeDateStr = (deviceTodayStr >= PLAN_START_STR && deviceTodayStr <= RACE_DATE_STR)
+      ? deviceTodayStr
+      : "2026-11-30";
+
+    let chartMode = "weekly"; // "weekly" | "daily"
+    let inspectedWeekNum = 2;
+    let mileageChartInstance = null;
+    let donutChartInstance = null;
+
+    function findWeekForDate(dateStr) {
+      const target = parseLocalDate(dateStr);
+      for (let i = WEEKLY_TARGETS.length - 1; i >= 0; i--) {
+        if (target >= parseLocalDate(WEEKLY_TARGETS[i].start)) {
+          return WEEKLY_TARGETS[i];
+        }
+      }
+      return WEEKLY_TARGETS[0];
+    }
+
+    function populateWeekSelector() {
+      const sel = document.getElementById("weekSelector");
+      sel.innerHTML = "";
+      WEEKLY_TARGETS.forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w.week;
+        opt.textContent = `W${w.week} (${formatPrettyDate(parseLocalDate(w.start))}) — ${w.target} mi`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAll() {
+      const activeDateObj = parseLocalDate(activeDateStr);
+      const raceDateObj = parseLocalDate(RACE_DATE_STR);
+      const halfDateObj = parseLocalDate(HALF_DATE_STR);
+      const activeWeekObj = findWeekForDate(activeDateStr);
+
+      document.getElementById("activeDate").value = activeDateStr;
+      document.getElementById("weekSelector").value = inspectedWeekNum;
+
+      // KPI 1: Countdown to June 6, 2027
+      const daysToBQ = diffDays(activeDateObj, raceDateObj);
+      document.getElementById("kpiCountdown").textContent = daysToBQ >= 0 ? `${daysToBQ} days` : "Race Completed";
+      document.getElementById("kpiPhase").textContent = `Week ${activeWeekObj.week} of 28 • ${activeWeekObj.phase}`;
+
+      // KPI 2: Active Week Progress
+      const activeDays = buildWeekDays(activeWeekObj, logs);
+      const activeWeekLogged = activeDays.reduce((acc, d) => acc + (d.logged !== null ? d.logged : 0), 0);
+      const activeWeekEffective = activeDays.reduce((acc, d) => acc + (d.logged !== null ? d.logged : d.planned), 0);
+      document.getElementById("kpiWeekMiles").textContent = `${activeWeekLogged.toFixed(1)} / ${activeWeekObj.target} mi`;
+      document.getElementById("kpiWeekSub").textContent = `Projected week finish: ${activeWeekEffective.toFixed(1)} mi`;
+
+      // KPI 3: 28-Week Cumulative Mileage
+      let totalLoggedAll = 0;
+      let totalPlannedAll = 0;
+      WEEKLY_TARGETS.forEach(w => {
+        totalPlannedAll += w.target;
+        const days = buildWeekDays(w, logs);
+        days.forEach(d => {
+          if (d.logged !== null) totalLoggedAll += d.logged;
+        });
+      });
+      document.getElementById("kpiTotalMiles").textContent = `${totalLoggedAll.toFixed(1)} mi`;
+      document.getElementById("kpiTotalSub").textContent = `${((totalLoggedAll / totalPlannedAll) * 100).toFixed(1)}% of ${totalPlannedAll.toLocaleString()} planned miles`;
+
+      // KPI 4: Mid-Season Half Marathon Countdown
+      const daysToHalf = diffDays(activeDateObj, halfDateObj);
+      document.getElementById("kpiHalfCountdown").textContent = daysToHalf > 0
+        ? `${daysToHalf} days`
+        : daysToHalf === 0 ? "Race Day!" : "Completed";
+
+      // Today's Daily Plan Card
+      const todayDayObj = activeDays.find(d => d.dateStr === activeDateStr) || activeDays[0];
+      document.getElementById("todayDateBadge").textContent = activeDateObj.toLocaleDateString("en-US", {
+        weekday: "long", month: "short", day: "numeric", year: "numeric"
+      });
+      document.getElementById("todayTargetMilesBadge").textContent = `Target: ${todayDayObj.planned.toFixed(1)} mi`;
+      document.getElementById("todayWorkoutTypeBadge").textContent = todayDayObj.type;
+      document.getElementById("todayWorkoutTitle").textContent = todayDayObj.title;
+      document.getElementById("todayWorkoutDesc").textContent = todayDayObj.desc;
+
+      document.getElementById("inputActualMiles").value = todayDayObj.logged !== null ? todayDayObj.logged : "";
+      document.getElementById("inputRunNote").value = todayDayObj.note || "";
+
+      // Render Doughnut Chart (Current Week & Overall Build)
+      renderDonutChart(activeWeekLogged, activeWeekObj.target, totalLoggedAll, totalPlannedAll, activeWeekObj.week);
+
+      // Render Toggleable Line Chart
+      renderMileageLineChart();
+
+      // Render Inspected Week Table
+      renderWeekTable(inspectedWeekNum);
+    }
+
+    function renderDonutChart(weekLogged, weekTarget, totalLogged, totalPlanned, weekNum) {
+      const ctx = document.getElementById("progressDonut").getContext("2d");
+      const weekPct = Math.min(100, Math.round((weekLogged / Math.max(1, weekTarget)) * 100));
+      const remaining = Math.max(0, weekTarget - weekLogged);
+
+      document.getElementById("donutHeadline").textContent = `W${weekNum}: ${weekPct}% Complete`;
+      document.getElementById("donutSubtext").textContent = `${weekLogged.toFixed(1)} mi logged • ${remaining.toFixed(1)} mi remaining this week`;
+
+      if (donutChartInstance) donutChartInstance.destroy();
+      donutChartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Logged Miles", "Remaining Target"],
+          datasets: [{
+            data: [Number(weekLogged.toFixed(2)), Number(remaining.toFixed(2))],
+            backgroundColor: ["#34d399", "#334155"],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "72%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.parsed} mi`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMileageLineChart() {
+      const ctx = document.getElementById("mileageChart").getContext("2d");
+      if (mileageChartInstance) mileageChartInstance.destroy();
+
+      if (chartMode === "weekly") {
+        document.getElementById("mileageChartTitle").textContent = "Aggressive BQ Weekly Mileage (W1–W28)";
+        document.getElementById("mileageChartSubtitle").textContent = "5-mile Y-axis intervals • Click any week point to inspect its daily breakdown";
+
+        const labels = WEEKLY_TARGETS.map(w => `W${w.week} (${formatPrettyDate(parseLocalDate(w.start))})`);
+        const plannedSeries = WEEKLY_TARGETS.map(w => w.target);
+        const actualSeries = WEEKLY_TARGETS.map(w => {
+          const days = buildWeekDays(w, logs);
+          const hasAnyLog = days.some(d => d.logged !== null);
+          if (!hasAnyLog) return null;
+          return Number(days.reduce((sum, d) => sum + (d.logged !== null ? d.logged : 0), 0).toFixed(2));
+        });
+
+        mileageChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Planned Weekly Miles",
+                data: plannedSeries,
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.12)",
+                borderDash: [6, 4],
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                tension: 0.25,
+                fill: true
+              },
+              {
+                label: "Logged Weekly Miles",
+                data: actualSeries,
+                borderColor: "#34d399",
+                backgroundColor: "#34d399",
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                tension: 0.2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                inspectedWeekNum = WEEKLY_TARGETS[idx].week;
+                chartMode = "daily";
+                updateToggleButtons();
+                renderAll();
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 75,
+                ticks: {
+                  stepSize: 5,
+                  color: "#94a3b8",
+                  callback: (val) => `${val} mi`
+                },
+                grid: { color: "rgba(148, 163, 184, 0.14)" }
+              },
+              x: {
+                ticks: { color: "#94a3b8", maxRotation: 45, minRotation: 45, font: { size: 11 } },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: "#f8fafc" } },
+              tooltip: {
+                callbacks: {
+                  afterBody: (items) => {
+                    const idx = items[0].dataIndex;
+                    return `Focus: ${WEEKLY_TARGETS[idx].focus}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      } else {
+        // DAILY VIEW FOR INSPECTED WEEK
+        const weekObj = WEEKLY_TARGETS.find(w => w.week === inspectedWeekNum) || WEEKLY_TARGETS[1];
+        const days = buildWeekDays(weekObj, logs);
+
+        document.getElementById("mileageChartTitle").textContent = `Daily Mileage — Week ${weekObj.week} (${formatPrettyDate(parseLocalDate(weekObj.start))})`;
+        document.getElementById("mileageChartSubtitle").textContent = `${weekObj.phase} • ${weekObj.focus}`;
+
+        const labels = days.map(d => `${d.dayName} (${formatPrettyDate(d.dateObj)})`);
+        const plannedDaily = days.map(d => d.planned);
+        const loggedDaily = days.map(d => d.logged !== null ? d.logged : null);
+
+        mileageChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Planned Daily Miles",
+                data: plannedDaily,
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.14)",
+                borderDash: [6, 4],
+                borderWidth: 2.5,
+                pointRadius: 5,
+                tension: 0.2,
+                fill: true
+              },
+              {
+                label: "Logged Daily Miles",
+                data: loggedDaily,
+                borderColor: "#34d399",
+                backgroundColor: "#34d399",
+                borderWidth: 3,
+                pointRadius: 6,
+                tension: 0.2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                min: 0,
+                suggestedMax: 16,
+                ticks: {
+                  stepSize: 2,
+                  color: "#94a3b8",
+                  callback: (val) => `${val} mi`
+                },
+                grid: { color: "rgba(148, 163, 184, 0.14)" }
+              },
+              x: {
+                ticks: { color: "#f8fafc" },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { labels: { color: "#f8fafc" } },
+              tooltip: {
+                callbacks: {
+                  afterBody: (items) => {
+                    const idx = items[0].dataIndex;
+                    const d = days[idx];
+                    return d.note ? `Note: ${d.note}` : `Plan: ${d.title}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderWeekTable(weekNum) {
+      const weekObj = WEEKLY_TARGETS.find(w => w.week === weekNum) || WEEKLY_TARGETS[1];
+      const days = buildWeekDays(weekObj, logs);
+
+      const sumLogged = days.reduce((s, d) => s + (d.logged !== null ? d.logged : 0), 0);
+
+      document.getElementById("weekTableTitle").textContent =
+        `Week ${weekObj.week} Schedule (${formatPrettyDate(parseLocalDate(weekObj.start))} – ${formatPrettyDate(addDays(parseLocalDate(weekObj.start), 6))})`;
+      document.getElementById("weekTableSub").textContent =
+        `${weekObj.phase} • Weekly Target: ${weekObj.target} mi • Logged so far: ${sumLogged.toFixed(2)} mi`;
+
+      const tbody = document.getElementById("weekTableBody");
+      tbody.innerHTML = "";
+
+      days.forEach(d => {
+        const isToday = d.dateStr === activeDateStr;
+        const isDone = d.logged !== null;
+        const tr = document.createElement("tr");
+        if (isToday) tr.classList.add("today-row");
+        if (isDone) tr.classList.add("completed-row");
+
+        let statusBadge = `<span class="status-pill status-upcoming">Upcoming</span>`;
+        if (isToday) statusBadge = `<span class="status-pill status-today">Active Day</span>`;
+        else if (isDone) statusBadge = `<span class="status-pill status-done">Logged</span>`;
+
+        tr.innerHTML = `
+          <td><strong>${d.dayName}</strong></td>
+          <td>${formatPrettyDate(d.dateObj)}</td>
+          <td>
+            <div style="font-weight:600;">${d.title}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${d.note ? d.note : d.desc}</div>
+          </td>
+          <td>${d.planned.toFixed(1)} mi</td>
+          <td>${isDone ? `<strong>${d.logged.toFixed(2)} mi</strong>` : "—"}</td>
+          <td>${statusBadge}</td>
+        `;
+        tr.style.cursor = "pointer";
+        tr.title = "Click to switch Active Date to this day";
+        tr.addEventListener("click", () => {
+          activeDateStr = d.dateStr;
+          renderAll();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateToggleButtons() {
+      document.getElementById("btnWeeklyView").classList.toggle("active", chartMode === "weekly");
+      document.getElementById("btnDailyView").classList.toggle("active", chartMode === "daily");
+    }
+
+    // --- 3. EVENT LISTENERS ---
+    document.getElementById("activeDate").addEventListener("change", (e) => {
+      if (e.target.value) {
+        activeDateStr = e.target.value;
+        inspectedWeekNum = findWeekForDate(activeDateStr).week;
+        renderAll();
+      }
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      activeDateStr = formatLocalDate(new Date());
+      inspectedWeekNum = findWeekForDate(activeDateStr).week;
+      renderAll();
+    });
+
+    document.getElementById("btnWeeklyView").addEventListener("click", () => {
+      chartMode = "weekly";
+      updateToggleButtons();
+      renderMileageLineChart();
+    });
+
+    document.getElementById("btnDailyView").addEventListener("click", () => {
+      chartMode = "daily";
+      updateToggleButtons();
+      renderMileageLineChart();
+    });
+
+    document.getElementById("weekSelector").addEventListener("change", (e) => {
+      inspectedWeekNum = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("prevWeekBtn").addEventListener("click", () => {
+      if (inspectedWeekNum > 1) {
+        inspectedWeekNum--;
+        renderAll();
+      }
+    });
+
+    document.getElementById("nextWeekBtn").addEventListener("click", () => {
+      if (inspectedWeekNum < WEEKLY_TARGETS.length) {
+        inspectedWeekNum++;
+        renderAll();
+      }
+    });
+
+    document.getElementById("logRunForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("inputActualMiles").value;
+      const note = document.getElementById("inputRunNote").value.trim();
+      if (val === "") {
+        delete logs[activeDateStr];
+      } else {
+        logs[activeDateStr] = { miles: Number(val), note };
+      }
+      saveLogs(logs);
+      renderAll();
+    });
+
+    document.getElementById("resetStorageBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      logs = loadLogs();
+      renderAll();
+    });
+
+    // Initialize
+    populateWeekSelector();
+    inspectedWeekNum = findWeekForDate(activeDateStr).week;
+    renderAll();
+  </script>
 </body>
 </html>
