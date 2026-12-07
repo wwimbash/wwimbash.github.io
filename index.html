@@ -1,69 +1,358 @@
-"""Pulls runs from Strava and writes logs.json (miles, pace, HR, elevation only)."""
-import os, json, urllib.request, urllib.parse
-from datetime import datetime, timezone
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunnel Marathon BQ Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6f7;--card:#fff;--ink:#14181f;--muted:#6b7280;--line:#e3e5e8;--accent:#0b6bcb;--soft:#e8f1fb;--ok:#168a4a;--okbg:#e6f5ec;--hr:#e5484d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--ink:#eef1f5;--muted:#8b94a3;--line:#262c36;--accent:#5aa9f5;--soft:#16273a;--ok:#4cc58a;--okbg:#14291f;--hr:#ff7a7a}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:20px 16px 64px}
+.wrap{max-width:1040px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar h1{font-size:1rem;font-weight:600}
+.bar p{font-size:.85rem;color:var(--muted)}
+.ctrl{display:flex;gap:8px;align-items:center}
+input,select,button{font:inherit;font-size:.88rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer;font-weight:500}
+button:hover{border-color:var(--accent)}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stat b{display:block;font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.stat span,.sub{font-size:.82rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.hd h2{font-size:1rem;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:none;color:var(--muted);padding:6px 12px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.cw{position:relative;height:330px}
+.cwh{position:relative;height:150px;margin-top:4px}
+.today h3{font-size:1.1rem;margin:6px 0 4px}
+.tag{display:inline-block;background:var(--soft);color:var(--accent);font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;margin-right:6px}
+.today p{font-size:.88rem;color:var(--muted)}
+.today{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.log{display:grid;grid-template-columns:90px 90px 1fr auto;gap:8px}
+@media(max-width:760px){.today{grid-template-columns:1fr;gap:16px}.cw{height:300px}.cwh{height:130px}.log{grid-template-columns:1fr 1fr}.log input[type=text],.log button{grid-column:1/-1}}
+.log input{width:100%}
+.track{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:16px 0 6px}
+.track i{display:block;height:100%;background:var(--ok);width:0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:500}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--bg)}
+tr.now{background:var(--soft)}
+.dp{color:var(--accent);font-weight:600}.dn{color:var(--muted);font-weight:600}
+.s{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.s.done{background:var(--okbg);color:var(--ok)}
+.s.act{background:var(--soft);color:var(--accent)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:14px;font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
 
-SINCE = os.environ.get("SINCE_DATE", "2026-12-01")  # earlier days stay hardcoded in index.html
-RUN_TYPES = {"Run", "TrailRun", "VirtualRun"}
+<div class="bar">
+  <div><h1>Boston Qualifier Training</h1><p>Tunnel Marathon · June 6, 2027 · Goal 2:53–2:54 (~6:35 /mi)</p></div>
+  <div class="ctrl"><input type="date" id="activeDate" aria-label="Active date"><button id="todayBtn">Today</button></div>
+</div>
 
-def post(url, data):
-    req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode())
-    with urllib.request.urlopen(req) as r:
-        return json.load(r)
+<div class="stats">
+  <div class="card stat"><span>Days to race</span><b id="kCount">–</b><span id="kPhase"></span></div>
+  <div class="card stat"><span>This week</span><b id="kWeek">–</b><span id="kWeekSub"></span></div>
+  <div class="card stat"><span>Total logged</span><b id="kTotal">–</b><span id="kTotalSub"></span></div>
+  <div class="card stat"><span>Austin Half (Feb 14)</span><b id="kHalf">–</b><span>Tune-up race</span></div>
+</div>
 
-def get(url, token):
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
-    with urllib.request.urlopen(req) as r:
-        return json.load(r)
+<div class="grid">
+  <div class="card">
+    <div class="hd">
+      <h2 id="cTitle">Weekly mileage</h2>
+      <div class="seg"><button class="on" id="bW">Weeks</button><button id="bD">Days</button></div>
+    </div>
+    <div class="cw"><canvas id="chart"></canvas></div>
+    <div class="cwh"><canvas id="chartHR"></canvas></div>
+    <div class="foot"><span>Dashed = planned · Green = logged · Lower lane = avg HR (dots: green &lt;135, amber 135–149, red 150+)</span><select id="weekSel" aria-label="Week"></select></div>
+  </div>
 
-old_refresh = os.environ["STRAVA_REFRESH_TOKEN"]
-tok = post("https://www.strava.com/oauth/token", {
-    "client_id": os.environ["STRAVA_CLIENT_ID"],
-    "client_secret": os.environ["STRAVA_CLIENT_SECRET"],
-    "grant_type": "refresh_token",
-    "refresh_token": old_refresh,
-})
-if tok.get("refresh_token") and tok["refresh_token"] != old_refresh:
-    print("::warning::Strava issued a new refresh token. If syncs start failing, repeat the authorization step and update the STRAVA_REFRESH_TOKEN secret.")
+  <div class="card today">
+    <div>
+    <div class="hd"><h2>Today</h2><span class="sub" id="tDate"></span></div>
+    <div><span class="tag" id="tMiles"></span><span class="tag" id="tType"></span></div>
+    <h3 id="tTitle"></h3>
+    <p id="tDesc"></p>
+    </div><div>
+    <form class="log" id="form">
+      <input type="number" step="0.01" min="0" max="50" id="miles" placeholder="Miles" aria-label="Actual miles">
+      <input type="number" step="1" min="40" max="230" id="hr" placeholder="Avg HR" aria-label="Average heart rate">
+      <input type="text" id="note" placeholder="Pace, HR, notes" aria-label="Note">
+      <button class="p" type="submit">Save</button>
+    </form>
+    <div class="track"><i id="bar"></i></div>
+    <span class="sub" id="barTxt"></span></div>
+  </div>
+</div>
 
-after = int(datetime.strptime(SINCE, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()) - 86400
-acts, page = [], 1
-while True:
-    batch = get(f"https://www.strava.com/api/v3/athlete/activities?after={after}&per_page=100&page={page}", tok["access_token"])
-    acts += batch
-    if len(batch) < 100:
-        break
-    page += 1
+<div class="card">
+  <div class="hd">
+    <div><h2 id="wTitle"></h2><span class="sub" id="wSub"></span></div>
+    <div class="ctrl"><button id="prev">Previous</button><button id="next">Next</button></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Day</th><th>Date</th><th>Session</th><th>Target</th><th>Logged</th><th>Δ vs plan</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="foot"><span>Runs sync from Strava automatically. Manual entries save in this browser only.</span><button id="reset">Clear manual entries</button></div>
+</div>
+</div>
 
-days = {}
-for a in acts:
-    if a.get("sport_type", a.get("type")) not in RUN_TYPES:
-        continue
-    d = a["start_date_local"][:10]
-    if d < SINCE:
-        continue
-    x = days.setdefault(d, {"m": 0, "t": 0, "hr": 0, "hrt": 0, "gain": 0})
-    x["m"] += a["distance"] / 1609.344
-    x["t"] += a["moving_time"]
-    x["gain"] += a.get("total_elevation_gain", 0)
-    if a.get("average_heartrate"):
-        x["hr"] += a["average_heartrate"] * a["moving_time"]
-        x["hrt"] += a["moving_time"]
+<script>
+const START="2026-11-23",RACE="2027-06-06",HALF="2027-02-14",KEY="bq_tunnel_marathon_logs_v1";
 
-out = {}
-for d, x in sorted(days.items()):
-    if x["m"] <= 0:
-        continue
-    sec = round(x["t"] / x["m"])
-    note = f"{sec // 60}:{sec % 60:02d} /mi"
-    if x["hrt"]:
-        note += f", {round(x['hr'] / x['hrt'])} bpm"
-    if x["gain"]:
-        note += f", {round(x['gain'] * 3.28084)} ft gain"
-    out[d] = {"miles": round(x["m"], 2), "note": note}
-    if x["hrt"]:
-        out[d]["hr"] = round(x["hr"] / x["hrt"])
+// [week, start, miles, phase, focus]
+const W=[
+[1,"2026-11-23",24,"Pre-SuperBase","Turkey Trot & base kickoff"],
+[2,"2026-11-30",30,"Pre-SuperBase","Strides & hill blasts"],
+[3,"2026-12-07",36,"Pre-SuperBase","Strides + 13 mi long run"],
+[4,"2026-12-14",26,"Cutback","Recovery & strength maintenance"],
+[5,"2026-12-21",40,"SuperBase","20-min threshold + 14 mi long"],
+[6,"2026-12-28",46,"SuperBase","30-min threshold + 15 mi long"],
+[7,"2027-01-04",52,"SuperBase","40-min threshold + 16 mi long"],
+[8,"2027-01-11",38,"Cutback","Recovery before HM bridge"],
+[9,"2027-01-18",50,"HM Bridge","17 mi with 4 mi at HMP"],
+[10,"2027-01-25",46,"HM Bridge","HMP repeats + 16 mi rolling long"],
+[11,"2027-02-01",40,"Freshen-Up","Maintain volume, crisp 3:00 reps"],
+[12,"2027-02-08",36,"Tune-Up Race","Austin Half Marathon (Feb 14)"],
+[13,"2027-02-15",28,"Post-HM Reset","Brief recovery, easy aerobic"],
+[14,"2027-02-22",42,"BQ Build","Aerobic ramp + 16 mi long"],
+[15,"2027-03-01",50,"BQ Build","Threshold cruise + 18 mi long"],
+[16,"2027-03-08",56,"BQ Build","8 mi at BQ pace in long run"],
+[17,"2027-03-15",62,"BQ Build","First 60+ week, 19 mi downhill long"],
+[18,"2027-03-22",46,"Cutback","Scheduled recovery"],
+[19,"2027-03-29",60,"BQ Peak","10 mi at BQ pace + 20 mi long"],
+[20,"2027-04-05",64,"BQ Peak","Midweek threshold + 20 mi downhill"],
+[21,"2027-04-12",68,"BQ Peak","21 mi with 12 mi at BQ pace"],
+[22,"2027-04-19",48,"Cutback","Pre-peak cutback"],
+[23,"2027-04-26",66,"BQ Peak","20 mi downhill quad durability"],
+[24,"2027-05-03",68,"BQ Peak","Peak week, 14 mi at BQ pace"],
+[25,"2027-05-10",64,"BQ Peak","Final big aerobic + 18 mi MP tune-up"],
+[26,"2027-05-17",46,"Taper","Taper week 1, keep the snap"],
+[27,"2027-05-24",30,"Taper","Taper week 2 + MP dress rehearsal"],
+[28,"2027-05-31",40,"Race Week","Tunnel Marathon, June 6"]
+].map(a=>({week:a[0],start:a[1],target:a[2],phase:a[3],focus:a[4]}));
 
-with open("logs.json", "w") as f:
-    json.dump(out, f, indent=1, sort_keys=True)
-    f.write("\n")
-print(f"Wrote {len(out)} run days to logs.json")
+const DEFAULTS={
+"2026-11-23":{miles:6.29,hr:140,note:"9:35 /mi, 486 ft gain (with Henry)"},
+"2026-11-24":{miles:1.57,hr:114,note:"Easy shakeout + PT & HIIT"},
+"2026-11-25":{miles:5.28,hr:133,note:"10:24 /mi aerobic"},
+"2026-11-26":{miles:4.38,hr:159,note:"Turkey Trot 3.08 mi @ 6:37/mi (166 bpm) + 1.30 mi CD"},
+"2026-11-27":{miles:3.12,hr:130,note:"10:07 /mi recovery flush"},
+"2026-11-28":{miles:7.51,hr:143,note:"9:01 /mi, 143 bpm avg HR, 269 W"},
+"2026-11-29":{miles:0,note:"Low-impact recovery & sauna"},
+"2026-11-30":{miles:6.27,hr:138,note:"9:36 /mi, 138 bpm avg HR, 476 ft gain + Full Body Lift A"},
+"2026-12-01":{miles:4.11,hr:135,note:"9:43 /mi treadmill (1.52 + 2.59 mi) + core & push/pulls lift"},
+"2026-12-02":{miles:3.53,hr:137,note:"9:46 /mi, 187 ft gain"},
+"2026-12-03":{miles:3.54,hr:144,note:"10:05 /mi treadmill + very light core & lift"},
+"2026-12-04":{miles:0,note:"Rest from running, 0.47 mi walk"},
+"2026-12-05":{miles:10.95,hr:158,note:"9.68 mi @ 8:28 /mi (3 easy, negative splits) + 1.27 mi CD, 417 ft gain"},
+"2026-12-06":{miles:6.01,hr:136,note:"10:28 /mi, 545 ft gain (with Jo and Henry)"}
+};
+
+// Priority: hardcoded Nov runs < Strava sync (logs.json) < manual entries typed on this device
+let remote={},manual=loadManual();
+function loadManual(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function loadLogs(){const o={};[DEFAULTS,remote,manual].forEach(src=>Object.keys(src).forEach(k=>{o[k]={...o[k],...src[k]}}));return o}
+function saveLogs(){try{localStorage.setItem(KEY,JSON.stringify(manual))}catch(e){}}
+async function loadRemote(){
+  const urls=["https://raw.githubusercontent.com/wwimbash/wwimbash.github.io/main/logs.json","logs.json"];
+  for(const u of urls){try{const r=await fetch(u+"?t="+Date.now());if(r.ok)return await r.json()}catch(e){}}
+  return{};
+}
+
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const ad=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const pretty=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const $=id=>document.getElementById(id);
+
+// Session templates: [day, title, type, description]
+const T={
+w2:[["Mon","Easy run + full body lift A","Easy + Lift","Easy 9:30–10:05 /mi, then split squats, calf raises, upper body."],["Tue","Aerobic run + :20 strides","Mechanics","Easy aerobic + 3–4 x :20 strides at ~5K effort."],["Wed","Easy run + lift B + core","Easy + Lift","Easy miles, RDLs, glute/hamstring work, core circuit."],["Thu","Aerobic run + 0:08 hill blasts","Hills","Easy aerobic + 5–6 x 0:08 hill blasts, 2:30 walk recovery."],["Fri","Optional shakeout + core","Recovery","Very easy 2 mi or off, plus core and mobility."],["Sat","Steady long run","Long run","10.5 mi steady aerobic, tall posture."],["Sun","Cross-training","Bike","Easy spin + hip/calf mobility."]],
+w12:[["Mon","Easy run + light lift","Easy + Lift","Easy aerobic + light maintenance lifting."],["Tue","Tune-up reps","Quality","Warmup + 3 x 3:00 at 10 mi/HMP effort + cooldown."],["Wed","Easy recovery + core","Easy","Unrushed easy miles + core."],["Thu","Easy run + strides","Freshen-up","Easy + 4 x :20 strides."],["Fri","Pre-race shakeout","Shakeout","2–3 mi very easy + mobility."],["Sat","Rest","Rest","Off feet, hydrate, prep gear."],["Sun","Austin Half Marathon","Race","Controlled early, strong finish (~7:25–7:35 /mi)."]],
+w28:[["Mon","Easy run + strides","Taper","Easy aerobic + 4 x :20 strides."],["Tue","Marathon-pace rehearsal","BQ touch","Easy + 2 mi at BQ pace (6:35–6:40 /mi)."],["Wed","Easy flush","Taper","Very easy aerobic + mobility."],["Thu","Short shakeout","Taper","1.5–2 mi easy."],["Fri","Rest & prep","Rest","Hydrate, carb-load, legs up."],["Sat","Rest","Rest","Stay off feet, review pacing plan."],["Sun","Tunnel Marathon (26.2 mi)","Goal race","Hold back the first 10 downhill miles (~6:38), lock in 2:53–2:54."]]
+};
+
+function buildWeek(wk){
+  const s=pd(wk.start),w=wk.week;let planned,tpl;
+  if(w===2){tpl=T.w2;planned=[4,4,3.5,4.5,2,10.5,0]}
+  else if(w===12){tpl=T.w12;planned=[.14,.17,.11,.14,.08,0,0].map(x=>Math.round(wk.target*x*10)/10);planned[6]=13.1}
+  else if(w===28){tpl=T.w28;planned=[.12,.12,.08,.03,0,0,0].map(x=>Math.round(wk.target*x*10)/10);planned[6]=26.2}
+  else{
+    const p3=w>=14&&w<=25,sb=w>=5&&w<=11,ls=w>=15&&w<=25?.32:.35,r=1-ls;
+    planned=[r*.21,r*.24,r*.19,r*.24,r*.12,ls,0].map(x=>Math.round(wk.target*x*10)/10);
+    tpl=[
+      ["Mon","Easy run + full body lift A","Easy + Lift","Easy 9:15–10:05 /mi + split squats, calf raises, upper body."],
+      ["Tue",p3?"BQ pace / threshold session":sb?"Threshold tempo":"Aerobic run + strides","Key quality",p3?"Warmup + threshold/BQ blocks (6:35–7:15 /mi) + cooldown.":sb?"Warmup + 20–40 min threshold (7:00–7:35 /mi) + cooldown.":"Easy aerobic + 4 x :20–:30 strides."],
+      ["Wed","Easy run + lift B + core","Easy + Lift","Easy recovery run + RDLs, calf raises, core circuit."],
+      ["Thu",p3?"Medium-long + hill blasts":"Aerobic run + hill blasts","Aerobic + Hills","Steady aerobic + 5–6 x 0:08 hill blasts."],
+      ["Fri","Recovery flush + core","Recovery","Easy 9:30–10:05 /mi + core and mobility."],
+      ["Sat",p3?"Long run, downhill + BQ pace":"Steady long run","Long run",p3?"Build quad durability, finish final miles at BQ pace.":"Steady aerobic 9:20–10:05 /mi, tall posture."],
+      ["Sun","Cross-training (bike)","Cross-train","Easy spin + hip/calf mobility."]
+    ];
+  }
+  return tpl.map((t,i)=>{const d=ad(s,i),k=fd(d),e=logs[k];
+    return{day:t[0],title:t[1],type:t[2],desc:t[3],planned:planned[i],date:d,key:k,logged:e?Number(e.miles):null,note:e?e.note:"",hr:e&&e.hr?Number(e.hr):null}});
+}
+
+let logs=loadLogs(),today=fd(new Date());
+let active=(today>=START&&today<=RACE)?today:"2026-11-30";
+let mode="weekly",inspected=2,chart=null,chartH=null;
+
+const weekFor=k=>{const t=pd(k);for(let i=W.length-1;i>=0;i--)if(t>=pd(W[i].start))return W[i];return W[0]};
+const sumLogged=days=>days.reduce((a,d)=>a+(d.logged||0),0);
+
+function render(){
+  const ad_=pd(active),wk=weekFor(active),days=buildWeek(wk);
+  $("activeDate").value=active;$("weekSel").value=inspected;
+
+  const toRace=diff(ad_,pd(RACE));
+  $("kCount").textContent=toRace>=0?toRace:"Done";
+  $("kPhase").textContent=`Week ${wk.week} of 28 · ${wk.phase}`;
+
+  const wl=sumLogged(days),proj=days.reduce((a,d)=>a+(d.logged!==null?d.logged:d.planned),0);
+  $("kWeek").textContent=`${wl.toFixed(1)} / ${wk.target} mi`;
+  $("kWeekSub").textContent=`Projected ${proj.toFixed(1)} mi`;
+
+  let tl=0,tp=0;W.forEach(w=>{tp+=w.target;tl+=sumLogged(buildWeek(w))});
+  $("kTotal").textContent=`${tl.toFixed(1)} mi`;
+  $("kTotalSub").textContent=`${(tl/tp*100).toFixed(1)}% of ${tp.toLocaleString()} planned`;
+
+  const dh=diff(ad_,pd(HALF));
+  $("kHalf").textContent=dh>0?`${dh} days`:dh===0?"Race day":"Done";
+
+  const t=days.find(d=>d.key===active)||days[0];
+  $("tDate").textContent=ad_.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+  $("tMiles").textContent=`${t.planned.toFixed(1)} mi`;
+  $("tType").textContent=t.type;
+  $("tTitle").textContent=t.title;
+  $("tDesc").textContent=t.desc;
+  $("miles").value=t.logged!==null?t.logged:"";
+  $("note").value=t.note||"";
+  $("hr").value=t.hr!=null?t.hr:"";
+
+  const pct=Math.min(100,Math.round(wl/Math.max(1,wk.target)*100));
+  $("bar").style.width=pct+"%";
+  $("barTxt").textContent=`Week ${wk.week}: ${pct}% done · ${Math.max(0,wk.target-wl).toFixed(1)} mi to go`;
+
+  drawChart();drawTable();
+}
+
+const valueLabels={id:"valueLabels",afterDatasetsDraw(c){
+  const x=c.ctx;x.save();x.font="600 11px Inter,sans-serif";x.textAlign="center";
+  c.data.datasets.forEach((ds,i)=>{
+    if(!ds.lbl||!c.isDatasetVisible(i))return;
+    x.fillStyle=ds.lblColor;
+    c.getDatasetMeta(i).data.forEach((pt,j)=>{
+      const v=ds.data[j];if(v==null)return;
+      let up=true;
+      if(ds.pair!=null){const o=c.data.datasets[ds.pair].data[j];if(o!=null)up=ds.lbl==="p"?v>=o:v>o}
+      x.textBaseline=up?"bottom":"top";
+      x.fillText(ds.fmt(v),pt.x,pt.y+(up?-9:9));
+    });
+  });
+  x.restore();
+}};
+const hrOf=days=>{let m=0,w=0;days.forEach(d=>{if(d.hr&&d.logged>0){m+=d.logged;w+=d.logged*d.hr}});return m?Math.round(w/m):null};
+
+function drawChart(){
+  const css=getComputedStyle(document.documentElement),g=n=>css.getPropertyValue(n).trim();
+  const muted=g("--muted"),acc=g("--accent"),ok=g("--ok"),line=g("--line"),hrc=g("--hr");
+  const zone=v=>v==null?hrc:v<135?ok:v<150?"#f5a524":"#e5484d";
+  if(chart)chart.destroy();if(chartH)chartH.destroy();
+  let labels,plan,act,hr,ymax,step,fmt,onClick=null,tip;
+  if(mode==="weekly"){
+    $("cTitle").textContent="Weekly mileage & avg HR";
+    const ds=W.map(buildWeek);
+    labels=W.map(w=>"W"+w.week);plan=W.map(w=>w.target);
+    act=ds.map(d=>d.some(x=>x.logged!==null)?+sumLogged(d).toFixed(1):null);
+    hr=ds.map(hrOf);ymax=80;step=20;fmt=v=>Math.round(v);
+    tip=i=>"Focus: "+W[i].focus;
+    onClick=(e,els)=>{if(els.length){inspected=W[els[0].index].week;mode="daily";setSeg();render()}};
+  }else{
+    const wk=W.find(w=>w.week===inspected),d=buildWeek(wk);
+    $("cTitle").textContent=`Week ${wk.week} · ${pretty(pd(wk.start))}`;
+    labels=d.map(x=>`${x.day} ${x.date.getMonth()+1}/${x.date.getDate()}`);
+    plan=d.map(x=>x.planned);act=d.map(x=>x.logged);hr=d.map(x=>x.hr);
+    ymax=18;step=5;fmt=v=>v.toFixed(1);
+    tip=i=>d[i].note?"Note: "+d[i].note:"Plan: "+d[i].title;
+  }
+  // Two aligned charts (miles on top, HR below) so the axes never collide
+  const fit=s=>{s.width=64};
+  const base={responsive:true,maintainAspectRatio:false,onClick,interaction:{mode:"index",intersect:false}};
+  const noBorder={display:false};
+  chart=new Chart($("chart"),{type:"line",plugins:[valueLabels],data:{labels,datasets:[
+    {label:"Planned mi",data:plan,borderColor:acc,borderDash:[6,4],borderWidth:2,pointRadius:3,tension:0,lbl:"p",pair:1,lblColor:acc,fmt},
+    {label:"Logged mi",data:act,borderColor:ok,backgroundColor:ok,borderWidth:3,pointRadius:4,tension:0,lbl:"l",pair:0,lblColor:ok,fmt}
+  ]},options:{...base,layout:{padding:{top:18,right:10}},
+    scales:{
+      x:{ticks:{display:false},grid:{display:false},border:noBorder},
+      y:{min:0,suggestedMax:ymax,afterFit:fit,border:noBorder,title:{display:true,text:"Miles",color:muted},ticks:{stepSize:step,color:muted},grid:{color:line}}
+    },
+    plugins:{legend:{labels:{color:muted,boxWidth:14}},tooltip:{callbacks:{afterBody:it=>tip(it[0].dataIndex)}}}}});
+  chartH=new Chart($("chartHR"),{type:"line",plugins:[valueLabels],data:{labels,datasets:[
+    {label:"Avg HR (bpm)",data:hr,borderColor:hrc,backgroundColor:hrc,borderWidth:2,pointRadius:5,pointHoverRadius:7,
+      pointBackgroundColor:hr.map(zone),pointBorderColor:hr.map(zone),tension:0,spanGaps:true,lbl:"h",lblColor:hrc,fmt:v=>Math.round(v)}
+  ]},options:{...base,layout:{padding:{top:20,right:10}},
+    scales:{
+      x:{ticks:{color:muted},grid:{display:false},border:noBorder},
+      y:{min:100,max:175,afterFit:fit,border:noBorder,title:{display:true,text:"Avg HR",color:hrc},ticks:{stepSize:25,color:hrc},grid:{color:line}}
+    },
+    plugins:{legend:{display:false}}}});
+}
+
+function drawTable(){
+  const wk=W.find(w=>w.week===inspected),days=buildWeek(wk);
+  $("wTitle").textContent=`Week ${wk.week} · ${pretty(pd(wk.start))} – ${pretty(ad(pd(wk.start),6))}`;
+  const ld=days.filter(d=>d.logged!==null),dv=sumLogged(days)-ld.reduce((a,d)=>a+d.planned,0);
+  $("wSub").textContent=`${wk.phase} · ${wk.focus} · ${sumLogged(days).toFixed(2)} of ${wk.target} mi logged`+(ld.length?` · Δ ${dv>=0?"+":""}${dv.toFixed(1)} mi vs plan`:"");
+  const tb=$("rows");tb.innerHTML="";
+  days.forEach(d=>{
+    const tr=document.createElement("tr"),isNow=d.key===active,done=d.logged!==null;
+    if(isNow)tr.className="now";
+    const st=isNow?'<span class="s act">Today</span>':done?'<span class="s done">Logged</span>':'<span class="s">Upcoming</span>';
+    tr.innerHTML=`<td><b>${d.day}</b></td><td>${pretty(d.date)}</td><td><div style="font-weight:600"></div><div class="sub"></div></td><td>${d.planned.toFixed(1)} mi</td><td>${done?"<b>"+d.logged.toFixed(2)+" mi</b>":"–"}</td><td>${done?(dl=>`<span class="${dl>=0?"dp":"dn"}">${dl>=0?"+":""}${dl.toFixed(1)} mi</span>`)(d.logged-d.planned):"–"}</td><td>${st}</td>`;
+    const c=tr.children[2].children;c[0].textContent=d.title;c[1].textContent=d.note||d.desc;
+    tr.onclick=()=>{active=d.key;render()};
+    tb.appendChild(tr);
+  });
+}
+
+function setSeg(){$("bW").classList.toggle("on",mode==="weekly");$("bD").classList.toggle("on",mode==="daily")}
+
+$("activeDate").onchange=e=>{if(e.target.value){active=e.target.value;inspected=weekFor(active).week;render()}};
+$("todayBtn").onclick=()=>{active=fd(new Date());inspected=weekFor(active).week;render()};
+$("bW").onclick=()=>{mode="weekly";setSeg();drawChart()};
+$("bD").onclick=()=>{mode="daily";setSeg();drawChart()};
+$("weekSel").onchange=e=>{inspected=+e.target.value;render()};
+$("prev").onclick=()=>{if(inspected>1){inspected--;render()}};
+$("next").onclick=()=>{if(inspected<W.length){inspected++;render()}};
+$("form").onsubmit=e=>{e.preventDefault();const v=$("miles").value,n=$("note").value.trim();
+  if(v==="")delete manual[active];else manual[active]={miles:Number(v),note:n,...($("hr").value?{hr:Number($("hr").value)}:{})};saveLogs();logs=loadLogs();render()};
+$("reset").onclick=()=>{manual={};try{localStorage.removeItem(KEY)}catch(e){}logs=loadLogs();render()};
+
+W.forEach(w=>{const o=document.createElement("option");o.value=w.week;o.textContent=`W${w.week} · ${pretty(pd(w.start))} · ${w.target} mi`;$("weekSel").appendChild(o)});
+inspected=weekFor(active).week;
+render();
+loadRemote().then(r=>{remote=r;logs=loadLogs();render()});
+</script>
+</body>
+</html>
